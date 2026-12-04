@@ -34,8 +34,18 @@ if (!DEMO) {
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public'), {
-  maxAge: process.env.NODE_ENV === 'production' ? '1d' : 0
+  maxAge: 0,
+  etag: false,
+  setHeaders(res, filePath) {
+    if (/\.(css|js)$/.test(filePath)) res.setHeader('Cache-Control', 'no-store');
+  }
 }));
+
+/* Demo deployments sit behind a preview proxy; never let it pin stale HTML. */
+app.use((req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
