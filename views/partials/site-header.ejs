@@ -3,17 +3,16 @@
     <a href="/" class="brand" aria-label="DEauth — home">
       <%- include('rings', { cls: 'brand-mark' }) %>
       <span class="brand-word">DEauth</span>
+          <span class="brand-exe">.EXE</span>
       <span class="brand-sub">Identity<br>register</span>
     </a>
 
     <nav class="site-nav" id="site-nav" aria-label="Primary">
-      <a href="/#record">The record</a>
-      <a href="/#protocol">Protocol</a>
-      <a href="/#access">Access</a>
-      <a href="/#register">Register</a>
-      <% if (currentUser) { %>
-        <a href="/dashboard">Dashboard</a>
-      <% } %>
+      <a href="/#record"><span>01</span>The record</a>
+      <a href="/#protocol"><span>02</span>Protocol</a>
+      <a href="/#access"><span>03</span>Access</a>
+      <a href="/#register"><span>04</span>Register</a>
+      <% if (currentUser) { %><a href="/dashboard"><span>05</span>Dashboard</a><% } %>
       <div class="nav-foot">
         <span>Tree register</span>
         <span>Discord OAuth2 / 7-day session</span>
@@ -21,13 +20,14 @@
     </nav>
 
     <div class="header-actions">
+      <span class="header-signal" aria-hidden="true"><i></i>Live / 0.99</span>
       <% if (typeof demoMode !== 'undefined' && demoMode && !currentUser) { %>
-        <a class="btn btn-line btn-sm" href="/demo">Live demo</a>
+        <a class="btn btn-line btn-sm" href="/demo">Demo</a>
       <% } %>
       <% if (currentUser) { %>
-        <a class="btn btn-ink btn-sm" href="/dashboard">Your record <%- include('arrow') %></a>
+        <a class="btn btn-acid btn-sm" href="/dashboard">Your record <%- include('arrow') %></a>
       <% } else { %>
-        <a class="btn btn-ink btn-sm" href="/auth/discord">Sign in <%- include('arrow') %></a>
+        <a class="btn btn-acid btn-sm" href="/auth/discord">Sign in <%- include('arrow') %></a>
       <% } %>
       <button class="nav-toggle" type="button" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
         <span></span>

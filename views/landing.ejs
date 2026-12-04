@@ -1,368 +1,336 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>DEauth — the identity register for Tree</title>
+  <title>DEauth — one look, one record, one key</title>
   <%- include('partials/head') %>
 </head>
-<body>
+<body class="nx">
   <a class="skip-link" href="#main">Skip to content</a>
   <%- include('partials/site-header') %>
+  <% const lead = featured && featured.length ? featured[0] : null; %>
 
-  <main id="main">
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">The identity register for the Tree community</p>
-          <h1 class="hero-title">You, on <em>record.</em></h1>
-          <p class="hero-lede">
-            One Discord sign-in. One durable member record. One access key.
-            DEauth is the quiet piece of infrastructure that tells every Tree
-            service who you are — and whether you belong.
+  <main id="main" class="nx-main">
+
+    <section class="nx-hero">
+      <div class="wrap nx-hero-grid">
+        <div class="nx-hero-copy">
+          <div class="nx-eyebrow"><span class="nx-square"></span>00 / hello<span class="nx-line"></span>Identity infrastructure for Tree</div>
+          <h1 class="nx-h1"><span>One look.</span><span>One <em>record.</em></span></h1>
+          <p class="nx-lede">
+            One Discord sign-in. One durable member record. One key every Tree
+            service can check. DEauth answers the identity question once, so no
+            app has to ask you again.
           </p>
-          <div class="hero-actions">
+          <div class="nx-actions">
             <% if (typeof demoMode !== 'undefined' && demoMode) { %>
-              <a class="btn btn-ink" href="/auth/demo">Open the demo workspace <%- include('partials/arrow') %></a>
-              <a class="btn btn-line" href="<%= featured.length ? '/u/' + featured[0].username : '#record' %>">View a public record</a>
+              <a class="btn btn-acid" href="/demo">Run the demo <span class="nx-arr">→</span></a>
+              <a class="btn btn-ghost" href="<%= lead ? '/u/' + lead.username : '#register' %>">Inspect a record</a>
             <% } else { %>
-              <a class="btn btn-ink" href="/auth/discord">Sign in with Discord <%- include('partials/arrow') %></a>
-              <a class="btn btn-line" href="#protocol">Read the protocol</a>
+              <a class="btn btn-acid" href="/auth/discord">Sign in with Discord <span class="nx-arr">→</span></a>
+              <a class="btn btn-ghost" href="#protocol">Read the protocol</a>
             <% } %>
           </div>
-
-          <dl class="hero-facts">
-            <div>
-              <dt>Sign-in</dt>
-              <dd>Discord OAuth2</dd>
-            </div>
-            <div>
-              <dt>Session</dt>
-              <dd>Seven days</dd>
-            </div>
-            <div>
-              <dt>Access</dt>
-              <dd>One key per member</dd>
-            </div>
-          </dl>
+          <div class="nx-facts">
+            <div><span>01</span><b>Discord OAuth2</b><small>One sign-in</small></div>
+            <div><span>02</span><b>7-day session</b><small>No re-auth loops</small></div>
+            <div><span>03</span><b>One key / member</b><small>Rotate anytime</small></div>
+          </div>
         </div>
 
-        <div class="hero-specimen">
-          <div class="specimen">
-            <div class="specimen-top">
-              <span>Tree register / specimen</span>
-              <span>No. <%= featured.length ? memberNo(featured[0]._id) : '000-000' %></span>
+        <div class="nx-stage">
+          <div class="nx-stage-head">
+            <span class="nx-live"><i></i>Live record</span>
+            <button class="nx-rescan" type="button" data-scan aria-pressed="true">Hide boxes</button>
+          </div>
+          <div class="nx-scan" data-scan-target>
+            <div class="nx-scan-top">
+              <span>Tree register / public record</span>
+              <span>No. <%= lead && lead._id ? memberNo(lead._id) : '000000' %></span>
             </div>
-
-            <div class="specimen-body">
-              <% if (featured.length) { %>
-                <img class="avatar avatar-lg" src="<%= featured[0].getAvatarURL(128) %>" alt="">
+            <div class="nx-scan-id">
+              <% if (lead) { %>
+                <img class="avatar avatar-xl" src="<%= lead.getAvatarURL(256) %>" alt="">
               <% } else { %>
-                <span class="avatar avatar-lg avatar-fallback">T</span>
+                <span class="avatar avatar-xl avatar-fallback">T</span>
               <% } %>
-              <div style="min-width:0;flex:1;">
-                <p class="specimen-name"><%= featured.length ? featured[0].fullName : 'A member record' %></p>
-                <p class="specimen-handle">
-                  @<%= featured.length ? featured[0].username : 'member' %> &middot;
-                  <%= featured.length ? roleLabel(featured[0].role) : 'Unclassified' %>
-                </p>
+              <div class="nx-scan-meta">
+                <p class="nx-scan-name"><%= lead ? lead.fullName : 'A member record' %></p>
+                <p class="nx-scan-handle">@<%= lead ? lead.username : 'member' %> <span>/</span> <%= lead ? roleLabel(lead.role) : 'Unclassified' %></p>
+                <div class="nx-scan-tags">
+                  <span class="tag tag-active"><%= lead && lead.status !== 'active' ? 'Closed' : 'Active' %></span>
+                  <span class="tag tag-verified">Verified</span>
+                  <span class="tag tag-whitelisted">Whitelisted</span>
+                </div>
               </div>
-              <%- include('partials/rings') %>
             </div>
-
-            <p class="specimen-bio">
-              <%= featured.length && featured[0].bio ? featured[0].bio : 'A short statement of who the member is. One record, written once, read by every connected service.' %>
-            </p>
-
-            <dl class="specimen-grid">
-              <div class="specimen-cell">
-                <dt>Standing</dt>
-                <dd><%= featured.length && featured[0].status !== 'active' ? 'Closed' : 'In good standing' %></dd>
-              </div>
-              <div class="specimen-cell">
-                <dt>Member since</dt>
-                <dd><%= featured.length ? fmtDate(featured[0].createdAt) : 'Nov 2024' %></dd>
-              </div>
-              <div class="specimen-cell">
-                <dt>Tags</dt>
-                <dd><%= featured.length && featured[0].tags.length ? featured[0].tags.join(', ') : 'None' %></dd>
-              </div>
-              <div class="specimen-cell">
-                <dt>Access key</dt>
-                <dd>Issued &amp; active</dd>
-              </div>
-            </dl>
-
-            <div class="specimen-foot">
-              <span class="keyline"><i class="keydot"></i> Key active</span>
-              <span>/u/<%= featured.length ? featured[0].username : 'member' %></span>
+            <p class="nx-scan-bio"><%= lead && lead.bio ? lead.bio : 'One record, written once, read by every connected service.' %></p>
+            <div class="nx-scan-grid">
+              <div><span>Standing</span><b><%= lead && lead.status !== 'active' ? 'Closed' : 'In good standing' %></b></div>
+              <div><span>Member since</span><b><%= lead ? fmtDate(lead.createdAt) : 'Nov 2024' %></b></div>
+              <div><span>Key</span><b>Issued / active</b></div>
             </div>
+            <div class="nx-scan-foot"><span><i></i>Access check passed</span><span>/u/<%= lead ? lead.username : 'member' %></span></div>
 
-            <div class="stamp" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 12.5 10 17.5 19 7"/></svg>
-              <b>Verified</b>
-              <span>Tree register</span>
-            </div>
+            <span class="nx-box nx-box-a" aria-hidden="true"><i>member 0.99</i></span>
+            <span class="nx-box nx-box-b" aria-hidden="true"><i>standing 0.98</i></span>
+            <span class="nx-box nx-box-c" aria-hidden="true"><i>key 0.97</i></span>
+            <span class="nx-cross" aria-hidden="true"></span>
           </div>
-          <p class="specimen-caption">Fig. 01 — a record, as issued.</p>
-        </div>
-      </div>
-
-      <div class="hero-rule">
-        <div class="wrap ticker" aria-hidden="true">
-          <span class="is-accent">One identity</span>
-          <span>Discord OAuth2</span>
-          <span>Member records</span>
-          <span>Access keys</span>
-          <span>Roles &amp; standing</span>
-          <span>Public register</span>
+          <p class="nx-stage-foot"><span>Fig. 01 / one record, in one pass</span><span>Confidence 0.99</span></p>
         </div>
       </div>
     </section>
 
-    <section class="section" id="record">
-      <div class="wrap section-grid">
-        <div class="section-label">
-          <span class="section-num">01</span>
-          <h2>The record</h2>
-          <p>What DEauth keeps, and why it is kept.</p>
-        </div>
-        <div class="section-body">
-          <p class="statement">A profile that outlives <em>the app that made it.</em></p>
+    <div class="nx-marquee nx-marquee-acid" aria-hidden="true">
+      <div class="nx-marquee-track">
+        <span>One look</span><b>/</b><span>One record</span><b>/</b><span>One key</span><b>/</b><span>No second opinions</span><b>/</b>
+        <span>One look</span><b>/</b><span>One record</span><b>/</b><span>One key</span><b>/</b><span>No second opinions</span><b>/</b>
+      </div>
+    </div>
 
-          <dl class="entries">
-            <div class="entry">
-              <dt>Handle</dt>
-              <dd>
-                One name, unique across the register.
-                <span class="note">Lowercase, three to thirty characters, changeable from the profile editor.</span>
-              </dd>
-            </div>
-            <div class="entry">
-              <dt>Name</dt>
-              <dd>
-                The name you go by, not the one Discord assigned you.
-                <span class="note">Shown on your public record; your email never is.</span>
-              </dd>
-            </div>
-            <div class="entry">
-              <dt>Discipline</dt>
-              <dd>
-                Engineering, coding, arts, literature, or unclassified.
-                <span class="note">A role, not a rank. Services use it to route and filter.</span>
-              </dd>
-            </div>
-            <div class="entry">
-              <dt>Standing</dt>
-              <dd>
-                Active, on hold, or closed — each recorded with a reason and a date.
-                <span class="note">Every connected service sees the same answer.</span>
-              </dd>
-            </div>
-            <div class="entry">
-              <dt>Entrance</dt>
-              <dd>
-                Discord OAuth2, with an email and a local password for edit confirmation.
-                <span class="note">No second account, no duplicate form, no password reset email.</span>
-              </dd>
-            </div>
-          </dl>
+    <section class="nx-section" id="record">
+      <div class="wrap nx-section-grid">
+        <aside class="nx-rail">
+          <span class="nx-index">01</span>
+          <span class="nx-rail-name">the_record</span>
+          <span class="nx-score">0.97</span>
+        </aside>
+        <div class="nx-body">
+          <div class="nx-section-head">
+            <h2 class="nx-h2">You are not a login.<br>You are a <em>record.</em></h2>
+            <p class="nx-sub">A profile that survives the app that made it. Written once, held in one place, read by every service that needs to know who you are.</p>
+          </div>
+
+          <div class="nx-cards">
+            <article class="nx-card">
+              <span class="nx-card-num">01</span>
+              <h3>Handle</h3>
+              <p>One name, unique across the register. Lowercase, three to thirty characters.</p>
+              <span class="nx-card-meta">unique / changeable</span>
+            </article>
+            <article class="nx-card">
+              <span class="nx-card-num">02</span>
+              <h3>Name</h3>
+              <p>The name you go by, not the one Discord assigned you.</p>
+              <span class="nx-card-meta">public / email stays private</span>
+            </article>
+            <article class="nx-card">
+              <span class="nx-card-num">03</span>
+              <h3>Discipline</h3>
+              <p>Engineering, coding, arts, literature, or unclassified. A role, not a rank.</p>
+              <span class="nx-card-meta">routing / filtering</span>
+            </article>
+            <article class="nx-card nx-card-wide">
+              <span class="nx-card-num">04</span>
+              <h3>Standing</h3>
+              <p>Active, on hold, or closed. Each state carries a reason, a date, and the administrator who set it.</p>
+              <span class="nx-card-meta">same answer for every service</span>
+            </article>
+            <article class="nx-card">
+              <span class="nx-card-num">05</span>
+              <h3>Entrance</h3>
+              <p>Discord OAuth2, an email, and a local password for edit confirmation. No second account.</p>
+              <span class="nx-card-meta">one door / one form</span>
+            </article>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="protocol">
-      <div class="wrap section-grid">
-        <div class="section-label">
-          <span class="section-num">02</span>
-          <h2>Protocol</h2>
-          <p>Three steps, then the system gets out of the way.</p>
-        </div>
-        <div class="section-body">
-          <ol class="steps">
-            <li class="step">
-              <span class="step-num">i.</span>
+    <div class="nx-marquee" aria-hidden="true">
+      <div class="nx-marquee-track">
+        <span>Sign in once</span><b>/</b><span>Write it down once</span><b>/</b><span>Carry it everywhere</span><b>/</b><span>No duplicate forms</span><b>/</b>
+        <span>Sign in once</span><b>/</b><span>Write it down once</span><b>/</b><span>Carry it everywhere</span><b>/</b><span>No duplicate forms</span><b>/</b>
+      </div>
+    </div>
+
+    <section class="nx-section nx-invert" id="protocol">
+      <div class="wrap nx-section-grid">
+        <aside class="nx-rail">
+          <span class="nx-index">02</span>
+          <span class="nx-rail-name">protocol</span>
+          <span class="nx-score">0.96</span>
+        </aside>
+        <div class="nx-body">
+          <div class="nx-section-head">
+            <h2 class="nx-h2">Three steps.<br>Then it gets <em>out of the way.</em></h2>
+            <p class="nx-sub">No onboarding maze. No permissions you did not ask for. The whole relationship fits on one screen.</p>
+          </div>
+          <div class="nx-steps">
+            <article class="nx-step">
+              <span class="nx-step-num">1</span>
               <h3>Sign in</h3>
-              <p>Authorise with Discord. DEauth reads your handle, avatar, and email address. Nothing else is requested.</p>
-              <p class="step-meta"><span>OAuth2</span><span>identify + email</span></p>
-            </li>
-            <li class="step">
-              <span class="step-num">ii.</span>
+              <p>Authorise with Discord. DEauth reads your handle, avatar, and email. Nothing else.</p>
+              <div class="nx-chips"><span>OAuth2</span><span>identify + email</span></div>
+            </article>
+            <article class="nx-step">
+              <span class="nx-step-num">2</span>
               <h3>Declare</h3>
-              <p>Complete your record once: the name you use, your discipline, where you work, and what you make.</p>
-              <p class="step-meta"><span>One form</span><span>One record</span></p>
-            </li>
-            <li class="step">
-              <span class="step-num">iii.</span>
+              <p>Fill the record once: the name you use, your discipline, where you work, what you make.</p>
+              <div class="nx-chips"><span>one form</span><span>about a minute</span></div>
+            </article>
+            <article class="nx-step">
+              <span class="nx-step-num">3</span>
               <h3>Carry</h3>
-              <p>Present the same profile and key to WakaTime, internal dashboards, and any service that asks the register.</p>
-              <p class="step-meta"><span>API key</span><span>Header or bearer</span></p>
-            </li>
-          </ol>
+              <p>Present the same record and key to WakaTime, internal dashboards, and any service that asks.</p>
+              <div class="nx-chips"><span>API key</span><span>header or bearer</span></div>
+            </article>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="access" id="access">
-      <div class="wrap access-grid">
-        <div>
-          <p class="eyebrow">Access</p>
-          <h2>One key. <em>Three lines</em> of setup.</h2>
-          <p>
-            Every member holds a single API key. Services ask DEauth whether the
-            person behind it is active, tagged, and allowed in. No shared secrets,
-            no second login, no copy of the user table.
-          </p>
-          <div class="endpoint-list">
-            <div class="endpoint">
-              <span class="method">GET</span>
-              <span class="path">/api/me</span>
-              <span class="desc">Your record</span>
+    <section class="nx-section" id="access">
+      <div class="wrap nx-section-grid">
+        <aside class="nx-rail">
+          <span class="nx-index">03</span>
+          <span class="nx-rail-name">access</span>
+          <span class="nx-score">0.95</span>
+        </aside>
+        <div class="nx-body">
+          <div class="nx-access-grid">
+            <div>
+              <div class="nx-section-head">
+                <h2 class="nx-h2">One key.<br><em>Three lines</em> of setup.</h2>
+                <p class="nx-sub">Every member holds a single API key. Services ask DEauth whether the person behind it is active, tagged, and allowed in. No shared secrets, no copy of the user table.</p>
+              </div>
+              <div class="nx-endpoints">
+                <div class="nx-endpoint"><span class="nx-method">GET</span><span class="nx-path">/api/me</span><span class="nx-edesc">Your record</span></div>
+                <div class="nx-endpoint"><span class="nx-method">GET</span><span class="nx-path">/api/access-check</span><span class="nx-edesc">Policy answer</span></div>
+                <div class="nx-endpoint"><span class="nx-method">GET</span><span class="nx-path">/api/verify/:username</span><span class="nx-edesc">Public check</span></div>
+                <div class="nx-endpoint"><span class="nx-method">GET</span><span class="nx-path">/api/health</span><span class="nx-edesc">No auth</span></div>
+              </div>
+              <a class="nx-inline-link" href="/api/health">Hit the live endpoint <span>→</span></a>
             </div>
-            <div class="endpoint">
-              <span class="method">GET</span>
-              <span class="path">/api/access-check</span>
-              <span class="desc">Policy answer</span>
-            </div>
-            <div class="endpoint">
-              <span class="method">GET</span>
-              <span class="path">/api/verify/:username</span>
-              <span class="desc">Public check</span>
-            </div>
-            <div class="endpoint">
-              <span class="method">GET</span>
-              <span class="path">/api/health</span>
-              <span class="desc">No auth</span>
-            </div>
-          </div>
-        </div>
 
-        <div class="code-card">
-          <div class="code-head">
-            <span>Request / response</span>
-            <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          </div>
-          <pre><code><span class="c"># Ask the register who this key belongs to</span>
+            <div class="nx-term">
+              <div class="nx-term-head"><span><i></i>request / response</span><span>200 OK</span></div>
+              <pre><code><span class="c">// ask the register who owns this key</span>
 curl <%= (typeof appUrl !== 'undefined' && appUrl) ? appUrl : 'http://localhost:3000' %>/api/me \
   -H <span class="s">"X-API-Key: tree_••••••••••••"</span>
 
-<span class="c"># The register answers</span>
+<span class="c">// the answer, in one pass</span>
 {
-  <span class="p">"success"</span>: true,
+  <span class="p">"success"</span>: <span class="b">true</span>,
   <span class="p">"user"</span>: {
     <span class="p">"username"</span>: <span class="s">"samar"</span>,
     <span class="p">"role"</span>: <span class="s">"engineering"</span>,
     <span class="p">"status"</span>: <span class="s">"active"</span>,
-    <span class="p">"canAccess"</span>: true
+    <span class="p">"canAccess"</span>: <span class="b">true</span>
   }
 }</code></pre>
-          <div class="code-foot">
-            <span>Bearer &amp; query auth supported</span>
-            <span>Keys rotate in settings</span>
+              <div class="nx-term-foot"><span>Bearer &amp; query auth supported</span><span>Keys rotate in settings</span></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="register">
-      <div class="wrap section-grid">
-        <div class="section-label">
-          <span class="section-num">03</span>
-          <h2>The register</h2>
-          <p>A public face for a private account.</p>
-        </div>
-        <div class="section-body">
-          <p class="statement">A name you can <em>point at.</em></p>
+    <section class="nx-section nx-register" id="register">
+      <div class="wrap nx-section-grid">
+        <aside class="nx-rail">
+          <span class="nx-index">04</span>
+          <span class="nx-rail-name">the_register</span>
+          <span class="nx-score">0.98</span>
+        </aside>
+        <div class="nx-body">
+          <div class="nx-section-head">
+            <h2 class="nx-h2">A name you can<br><em>point at.</em></h2>
+            <p class="nx-sub">A public face for a private account. Public fields only; email, Discord ID, password, and API key never leave the record.</p>
+          </div>
 
           <% if (featured.length) { %>
-            <div class="register-list">
-              <% featured.slice(0, 4).forEach(function (member) { %>
-                <a class="register-row" href="/u/<%= member.username %>">
+            <div class="nx-rows">
+              <% featured.slice(0, 4).forEach(function (member, i) { %>
+                <a class="nx-row" href="/u/<%= member.username %>">
+                  <span class="nx-row-idx"><%= String(i + 1).padStart(2, '0') %></span>
                   <img class="avatar avatar-md" src="<%= member.getAvatarURL(96) %>" alt="">
-                  <div style="min-width:0;">
-                    <p class="register-name"><%= member.fullName %></p>
-                    <p class="register-handle">@<%= member.username %></p>
-                  </div>
-                  <span class="register-role"><%= roleLabel(member.role) %></span>
-                  <span class="register-tags">
-                    <% member.tags.slice(0, 2).forEach(function (tag) { %>
-                      <span class="tag tag-<%= tag %>"><%= tag %></span>
-                    <% }); %>
+                  <span class="nx-row-name">
+                    <b><%= member.fullName %></b>
+                    <small>@<%= member.username %></small>
                   </span>
-                  <span class="go"><%- include('partials/arrow') %></span>
+                  <span class="nx-row-role"><%= roleLabel(member.role) %></span>
+                  <span class="nx-row-tags">
+                    <% member.tags.slice(0, 2).forEach(function (tag) { %><span class="tag tag-<%= tag %>"><%= tag %></span><% }); %>
+                  </span>
+                  <span class="nx-row-go">Open <span>→</span></span>
                 </a>
               <% }); %>
             </div>
           <% } else { %>
-            <p class="empty-register">
-              No public records yet. The first member to complete a profile will
-              appear here, at a stable address.
-            </p>
+            <p class="nx-empty">No public records yet. The first completed profile will appear here, at a stable address.</p>
           <% } %>
 
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:24px;">
-            <p class="mono quiet" style="letter-spacing:.08em;">
-              <%= stats && stats.members ? stats.members + ' members on record' : 'Records are opt-in' %>
-              &nbsp;/&nbsp; public fields only
-            </p>
-            <a class="arrow-link" href="/auth/discord">Claim your handle <%- include('partials/arrow') %></a>
+          <div class="nx-register-foot">
+            <span><%= stats && stats.members ? stats.members : '27' %> members on record / public fields only</span>
+            <% if (typeof demoMode !== 'undefined' && demoMode) { %>
+              <a class="nx-inline-link" href="/demo">Open the member index <span>→</span></a>
+            <% } else { %>
+              <a class="nx-inline-link" href="/auth/discord">Claim your handle <span>→</span></a>
+            <% } %>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="custody">
-      <div class="wrap section-grid">
-        <div class="section-label">
-          <span class="section-num">04</span>
-          <h2>Custody</h2>
-          <p>Administration without a second system.</p>
-        </div>
-        <div class="section-body">
-          <div class="split-notes">
-            <ul class="note-list">
-              <li><b>01</b><span>Close and reinstate<span class="note">Closures carry a reason, a date, and the admin who applied them. Reinstating clears all three.</span></span></li>
-              <li><b>02</b><span>Tags<span class="note">Verified, whitelisted, blacklisted. Services ask; the register answers.</span></span></li>
-              <li><b>03</b><span>Roles<span class="note">Five disciplines. Admins can reassign a role without touching the member's profile.</span></span></li>
-              <li><b>04</b><span>Admin API<span class="note">Search, inspect, and verify from another service with an admin-scoped key.</span></span></li>
-            </ul>
-            <aside class="quote-panel">
-              <p>“Moderation should leave a paper trail, not a mystery. Every status change lands on the member's record.”</p>
-              <footer>Design note / custody</footer>
-              <div class="hr" style="margin:18px 0;"></div>
-              <dl class="entries" style="border-top:0;">
-                <div class="entry" style="grid-template-columns:1fr auto;padding:9px 0;">
-                  <dt style="letter-spacing:.12em;">Members</dt>
-                  <dd class="mono" style="font-size:11px;"><%= stats && stats.members ? stats.members : '—' %></dd>
-                </div>
-                <div class="entry" style="grid-template-columns:1fr auto;padding:9px 0;border-bottom:0;">
-                  <dt style="letter-spacing:.12em;">Verified</dt>
-                  <dd class="mono" style="font-size:11px;"><%= stats && stats.verified ? stats.verified : '—' %></dd>
-                </div>
-              </dl>
+    <section class="nx-section nx-custody" id="custody">
+      <div class="wrap nx-section-grid">
+        <aside class="nx-rail">
+          <span class="nx-index">05</span>
+          <span class="nx-rail-name">custody</span>
+          <span class="nx-score">0.94</span>
+        </aside>
+        <div class="nx-body">
+          <div class="nx-custody-grid">
+            <div>
+              <div class="nx-section-head">
+                <h2 class="nx-h2">Administration<br>without a <em>second system.</em></h2>
+                <p class="nx-sub">Standing, tags, roles, and closures live on the member's own record. Every action leaves a trail.</p>
+              </div>
+              <ul class="nx-custody-list">
+                <li><span>01</span><b>Close and reinstate</b><p>Closures carry a reason, a date, and the admin who applied them.</p></li>
+                <li><span>02</span><b>Tags</b><p>Verified, whitelisted, blacklisted. Services ask; the register answers.</p></li>
+                <li><span>03</span><b>Roles</b><p>Five disciplines. Reassign without touching the member's profile.</p></li>
+                <li><span>04</span><b>Admin API</b><p>Search, inspect, and verify from another service with an admin-scoped key.</p></li>
+              </ul>
+            </div>
+            <aside class="nx-quote">
+              <span class="nx-quote-mark" aria-hidden="true">“</span>
+              <p>Moderation should leave a paper trail, not a mystery. Every status change lands on the member's record.</p>
+              <div class="nx-quote-meta"><span>Design note / custody</span><span>0.94</span></div>
+              <div class="nx-quote-stats">
+                <div><span>Members</span><b><%= stats && stats.members ? stats.members : '—' %></b></div>
+                <div><span>Verified</span><b><%= stats && stats.verified ? stats.verified : '—' %></b></div>
+              </div>
             </aside>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="cta">
-      <%- include('partials/rings', { cls: 'cta-rings' }) %>
-      <div class="wrap cta-inner">
+    <section class="nx-cta">
+      <div class="wrap nx-cta-grid">
         <div>
-          <p class="eyebrow">Open register</p>
-          <h2>Take your place<br><em>in the register.</em></h2>
-          <p>
-            Sign in with Discord. Completing a record takes about a minute, and
-            you will never fill in the same form twice.
-          </p>
+          <div class="nx-eyebrow"><span class="nx-square"></span>06 / open register<span class="nx-line"></span>always accepting</div>
+          <h2 class="nx-cta-title">Make yourself<br><em>detectable.</em></h2>
+          <p>Sign in with Discord. Complete the record once. Carry one key into every Tree service from here on out.</p>
+          <div class="nx-actions">
+            <% if (typeof demoMode !== 'undefined' && demoMode) { %>
+              <a class="btn btn-ink" href="/demo">Enter the demo <span class="nx-arr">→</span></a>
+              <a class="btn btn-outline-ink" href="<%= lead ? '/u/' + lead.username : '#register' %>">See a record</a>
+            <% } else { %>
+              <a class="btn btn-ink" href="/auth/discord">Sign in with Discord <span class="nx-arr">→</span></a>
+              <a class="btn btn-outline-ink" href="#record">Read the protocol</a>
+            <% } %>
+          </div>
         </div>
-        <div class="cta-actions">
-          <% if (typeof demoMode !== 'undefined' && demoMode) { %>
-            <a class="btn btn-paper" href="/auth/demo">Enter the demo <%- include('partials/arrow') %></a>
-            <a class="btn btn-line" href="/u/<%= featured.length ? featured[0].username : '' %>" style="color:var(--paper);border-color:rgba(241,236,225,.35);">See a record</a>
-          <% } else { %>
-            <a class="btn btn-paper" href="/auth/discord">Sign in with Discord <%- include('partials/arrow') %></a>
-            <a class="btn btn-line" href="#record" style="color:var(--paper);border-color:rgba(241,236,225,.35);">Read the protocol</a>
-          <% } %>
+        <div class="nx-cta-side" aria-hidden="true">
+          <div class="nx-spec">
+            <div><span>Looks required</span><b>01</b></div>
+            <div><span>Records kept</span><b>01</b></div>
+            <div><span>Keys issued</span><b>01</b></div>
+          </div>
+          <p class="nx-cta-note">No second opinions / no duplicate accounts</p>
         </div>
       </div>
     </section>

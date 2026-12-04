@@ -174,6 +174,20 @@
     }
   }
 
+  /* ---- Landing detection stage ----------------------------------------- */
+  var scanButton = document.querySelector('[data-scan]');
+  var scanTarget = document.querySelector('[data-scan-target]');
+  if (scanButton && scanTarget) {
+    scanButton.addEventListener('click', function () {
+      var hidden = scanTarget.classList.toggle('is-hidden');
+      document.querySelectorAll('.nx-cross').forEach(function (cross) {
+        cross.classList.toggle('is-hidden', hidden);
+      });
+      scanButton.setAttribute('aria-pressed', String(!hidden));
+      scanButton.textContent = hidden ? 'Show boxes' : 'Hide boxes';
+    });
+  }
+
   /* ---- Stamp the current year ------------------------------------------ */
   document.querySelectorAll('[data-year]').forEach(function (el) {
     el.textContent = String(new Date().getFullYear());

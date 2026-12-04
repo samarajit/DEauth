@@ -10,29 +10,30 @@
       <a href="/" class="brand" aria-label="DEauth — home">
         <%- include('partials/rings', { cls: 'brand-mark' }) %>
         <span class="brand-word">DEauth</span>
+          <span class="brand-exe">.EXE</span>
         <span class="brand-sub">Identity<br>register</span>
       </a>
 
       <div class="auth-aside-inner">
-        <p class="eyebrow" style="color:#a8b39c;">One sitting</p>
+        <p class="eyebrow">One sitting</p>
         <h1>Declare yourself, <em>once.</em></h1>
         <p>
           This is the record every Tree service will read: name, discipline,
           location, and a short statement. You will not be asked for it again.
         </p>
 
-        <ol class="note-list" style="border-top-color:rgba(241,236,225,.28);margin-top:32px;">
-          <li style="border-bottom-color:rgba(241,236,225,.16);color:#d9ddcd;">
-            <b style="color:var(--sand);">i.</b>
-            <span>Discord connected<span class="note" style="color:#9aa390;">@<%= user.discordUsername %></span></span>
+        <ol class="note-list">
+          <li>
+            <b>i.</b>
+            <span>Discord connected<span class="note">@<%= user.discordUsername %></span></span>
           </li>
-          <li style="border-bottom-color:rgba(241,236,225,.16);color:#d9ddcd;">
-            <b style="color:var(--sand);">ii.</b>
-            <span>Complete the record<span class="note" style="color:#9aa390;">This page. About a minute.</span></span>
+          <li>
+            <b>ii.</b>
+            <span>Complete the record<span class="note">This page. About a minute.</span></span>
           </li>
-          <li style="border-bottom-color:transparent;color:#d9ddcd;">
-            <b style="color:var(--sand);">iii.</b>
-            <span>Receive an access key<span class="note" style="color:#9aa390;">Issued automatically on save.</span></span>
+          <li>
+            <b>iii.</b>
+            <span>Receive an access key<span class="note">Issued automatically on save.</span></span>
           </li>
         </ol>
       </div>
