@@ -21,13 +21,10 @@
 
     <div class="header-actions">
       <span class="header-signal" aria-hidden="true"><i></i>Live / 0.99</span>
-      <% if (typeof demoMode !== 'undefined' && demoMode && !currentUser) { %>
-        <a class="btn btn-line btn-sm" href="/demo">Demo</a>
-      <% } %>
       <% if (currentUser) { %>
         <a class="btn btn-acid btn-sm" href="/dashboard">Your record <%- include('arrow') %></a>
       <% } else { %>
-        <a class="btn btn-acid btn-sm" href="/auth/discord">Sign in <%- include('arrow') %></a>
+        <a class="btn btn-acid btn-sm" href="<%= (typeof demoMode !== 'undefined' && demoMode) ? '/demo' : '/auth/discord' %>">Sign in <%- include('arrow') %></a>
       <% } %>
       <button class="nav-toggle" type="button" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
         <span></span>

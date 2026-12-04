@@ -19,7 +19,7 @@ if (DEMO) {
 
     req.login(target, () => {
       target.lastLogin = new Date();
-      req.flash('success', 'Demo session opened as @' + target.username + '. Changes stay in memory.');
+      req.flash('success', 'Session opened as @' + target.username + '. Writes are held in memory.');
       if (target.status === 'banned') return res.redirect('/banned');
       if (!target.profileCompleted) return res.redirect('/auth/complete-profile');
       res.redirect('/dashboard');

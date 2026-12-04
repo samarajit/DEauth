@@ -188,6 +188,58 @@
     });
   }
 
+
+  /* ---- Boot screen ------------------------------------------------------ */
+  var boot = document.querySelector('[data-boot]');
+  if (boot) {
+    if (siteHeader) {
+      var setHeaderSolid = function () {
+        siteHeader.classList.toggle('is-solid', window.scrollY > 36);
+      };
+      setHeaderSolid();
+      window.addEventListener('scroll', setHeaderSolid, { passive: true });
+    }
+
+    var startButton = boot.querySelector('[data-boot-start]');
+    if (startButton) {
+      startButton.addEventListener('click', function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        document.body.classList.add('is-launching');
+        window.setTimeout(function () {
+          window.location.href = startButton.getAttribute('href');
+        }, reduceMotion ? 0 : 480);
+      });
+    }
+
+    if (!reduceMotion) {
+      var badge = boot.querySelector('[data-cursor-badge]');
+      var pointerFrame = 0;
+      var pointerEvent = null;
+      var moveBoot = function () {
+        pointerFrame = 0;
+        if (!pointerEvent) return;
+        var rect = boot.getBoundingClientRect();
+        var x = (pointerEvent.clientX - rect.left) / rect.width - 0.5;
+        var y = (pointerEvent.clientY - rect.top) / rect.height - 0.5;
+        boot.style.setProperty('--px', (x * 16).toFixed(1) + 'px');
+        boot.style.setProperty('--py', (y * 12).toFixed(1) + 'px');
+        if (badge) badge.style.translate = (x * 22).toFixed(1) + 'px ' + (y * 14).toFixed(1) + 'px';
+      };
+      boot.addEventListener('pointermove', function (event) {
+        pointerEvent = event;
+        if (!pointerFrame) pointerFrame = window.requestAnimationFrame(moveBoot);
+      });
+      boot.addEventListener('pointerleave', function () {
+        pointerEvent = null;
+        pointerFrame = 0;
+        boot.style.setProperty('--px', '0px');
+        boot.style.setProperty('--py', '0px');
+        if (badge) badge.style.translate = '';
+      });
+    }
+  }
+
   /* ---- Stamp the current year ------------------------------------------ */
   document.querySelectorAll('[data-year]').forEach(function (el) {
     el.textContent = String(new Date().getFullYear());
