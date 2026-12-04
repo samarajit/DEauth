@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Demo index — DEauth</title>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <%- include('partials/site-header') %>
+
+  <main id="main">
+    <div class="wrap" style="padding-top:clamp(34px,5vw,58px);padding-bottom:70px;">
+
+      <div class="page-head">
+        <p class="eyebrow">Demo workspace / in-memory</p>
+        <h1>Choose a <em>record.</em></h1>
+        <p class="sub">
+          This preview runs without MongoDB or Discord. Sign in as any seeded member
+          to see their dashboard, public record, and custody permissions. Writes are
+          kept in memory and reset when the server restarts.
+        </p>
+      </div>
+
+      <section class="sheet">
+        <div class="sheet-head">
+          <h2>Seeded members</h2>
+          <span class="label"><%= members.length %> records</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Member</th>
+                <th scope="col">Discipline</th>
+                <th scope="col">State</th>
+                <th scope="col">Public record</th>
+                <th scope="col" style="text-align:right;">Session</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% members.forEach(function (member) { %>
+                <tr>
+                  <td>
+                    <div class="who">
+                      <img class="avatar avatar-sm" src="<%= member.getAvatarURL(64) %>" alt="">
+                      <div style="min-width:0;">
+                        <p class="who-name"><%= member.fullName || member.discordUsername %> <% if (member.isAdmin) { %><span class="tag tag-admin" style="margin-left:4px;">Admin</span><% } %></p>
+                        <p class="who-handle">@<%= member.username %></p>
+                      </div>
+                    </div>
+                  </td>
+                  <td><%= roleLabel(member.role) %></td>
+                  <td>
+                    <% if (member.status === 'banned') { %>
+                      <span class="tag tag-banned">Closed</span>
+                    <% } else if (member.status === 'suspended') { %>
+                      <span class="tag tag-suspended">On hold</span>
+                    <% } else if (!member.profileCompleted) { %>
+                      <span class="tag tag-plain" style="color:var(--clay);border-color:#d8b19d;">Onboarding</span>
+                    <% } else { %>
+                      <span class="tag tag-active">Active</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (member.username && member.profileCompleted) { %>
+                      <a class="row-link" href="/u/<%= member.username %>">Open</a>
+                    <% } else { %>
+                      <span class="quiet tiny">None yet</span>
+                    <% } %>
+                  </td>
+                  <td style="text-align:right;">
+                    <a class="btn btn-line btn-sm" href="/auth/demo?as=<%= member.username %>">Enter</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="toolbar" style="margin-top:18px;">
+        <div class="t-field" style="flex:1;">
+          <span class="mono" style="font-size:9px;color:var(--muted);">Suggested paths</span>
+          <span class="small quiet">Administrator: samar &nbsp;/&nbsp; Member: ananya &nbsp;/&nbsp; Onboarding: omchavan &nbsp;/&nbsp; Closed: arjun</span>
+        </div>
+        <div class="t-actions">
+          <a class="btn btn-ink btn-sm" href="/">Back to landing</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <%- include('partials/site-footer') %>
+</body>
+</html>

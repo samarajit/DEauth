@@ -170,4 +170,8 @@ UserSchema.methods.toServiceJSON = function () {
   };
 };
 
-module.exports = mongoose.model('User', UserSchema);
+const User = mongoose.models.User || mongoose.model('User', UserSchema);
+
+/* In demo mode the same routes run against an in-memory model, so the whole
+   interface can be explored without MongoDB or Discord credentials. */
+module.exports = process.env.DEMO_MODE === 'true' ? require('../demo/model') : User;

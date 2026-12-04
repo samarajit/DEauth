@@ -1,0 +1,37 @@
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="/" class="brand" aria-label="DEauth — home">
+      <%- include('rings', { cls: 'brand-mark' }) %>
+      <span class="brand-word">DEauth</span>
+      <span class="brand-sub">Identity<br>register</span>
+    </a>
+
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="/#record">The record</a>
+      <a href="/#protocol">Protocol</a>
+      <a href="/#access">Access</a>
+      <a href="/#register">Register</a>
+      <% if (currentUser) { %>
+        <a href="/dashboard">Dashboard</a>
+      <% } %>
+      <div class="nav-foot">
+        <span>Tree register</span>
+        <span>Discord OAuth2 / 7-day session</span>
+      </div>
+    </nav>
+
+    <div class="header-actions">
+      <% if (typeof demoMode !== 'undefined' && demoMode && !currentUser) { %>
+        <a class="btn btn-line btn-sm" href="/demo">Live demo</a>
+      <% } %>
+      <% if (currentUser) { %>
+        <a class="btn btn-ink btn-sm" href="/dashboard">Your record <%- include('arrow') %></a>
+      <% } else { %>
+        <a class="btn btn-ink btn-sm" href="/auth/discord">Sign in <%- include('arrow') %></a>
+      <% } %>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>

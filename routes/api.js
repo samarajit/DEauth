@@ -109,7 +109,7 @@ router.get('/verify/:username', async (req, res) => {
 router.get('/health', (req, res) => {
   res.json({
     success: true,
-    service: 'Tree Auth',
+    service: 'DEauth',
     version: '1.0.0',
     timestamp: new Date().toISOString()
   });

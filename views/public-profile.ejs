@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title><%= profileUser.fullName %> (@<%= profileUser.username %>) — DEauth</title>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <%- include('partials/site-header') %>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="public-top">
+        <div class="crumb">
+          <a href="/" style="color:inherit;">The register</a>
+          <span class="slash">/</span>
+          <strong>@<%= profileUser.username %></strong>
+        </div>
+        <a class="bar-link" href="/#register">All public records <%- include('partials/arrow') %></a>
+      </div>
+
+      <div class="public-main">
+        <div class="public-grid">
+
+          <article class="record-sheet">
+            <div class="record-sheet-top">
+              <span>Tree register / public record</span>
+              <span>No. <%= memberNo(profileUser._id) %></span>
+            </div>
+
+            <div class="record-sheet-body">
+              <%- include('partials/rings') %>
+
+              <div class="public-avatar-row">
+                <img class="avatar avatar-xl" src="<%= profileUser.getAvatarURL(256) %>" alt="">
+                <div style="min-width:0;">
+                  <h1 class="public-name"><%= profileUser.fullName %></h1>
+                  <p class="public-handle">@<%= profileUser.username %> &middot; <%= roleLabel(profileUser.role) %></p>
+                  <div class="public-tags">
+                    <% if (profileUser.status === 'active') { %>
+                      <span class="tag tag-active">Active</span>
+                    <% } else if (profileUser.status === 'suspended') { %>
+                      <span class="tag tag-suspended">On hold</span>
+                    <% } else { %>
+                      <span class="tag tag-banned">Closed</span>
+                    <% } %>
+                    <% if (profileUser.isAdmin) { %><span class="tag tag-admin">Administrator</span><% } %>
+                    <% profileUser.tags.forEach(function (tag) { %>
+                      <span class="tag tag-<%= tag %>"><%= tag %></span>
+                    <% }); %>
+                  </div>
+                </div>
+              </div>
+
+              <% if (profileUser.status === 'banned') { %>
+                <div class="ban-note" style="margin:22px 0 0;">
+                  <b>Record closed</b>
+                  This member's access to connected services has been withdrawn.
+                </div>
+              <% } else if (profileUser.status === 'suspended') { %>
+                <div class="ban-note is-hold" style="margin:22px 0 0;">
+                  <b>Record on hold</b>
+                  Access is paused while an administrator reviews this member's standing.
+                </div>
+              <% } %>
+
+              <% if (profileUser.bio) { %>
+                <p class="public-bio"><%= profileUser.bio %></p>
+              <% } else { %>
+                <p class="public-bio is-empty">No statement on file.</p>
+              <% } %>
+
+              <dl class="public-meta">
+                <div class="meta-item">
+                  <dt>Discipline</dt>
+                  <dd><%= roleLabel(profileUser.role) %></dd>
+                </div>
+                <div class="meta-item">
+                  <dt>Location</dt>
+                  <dd><%= profileUser.location || 'Not declared' %></dd>
+                </div>
+                <div class="meta-item">
+                  <dt>Website</dt>
+                  <dd>
+                    <% if (safeUrl(profileUser.website)) { %>
+                      <a href="<%= safeUrl(profileUser.website) %>" target="_blank" rel="noopener noreferrer"><%= profileUser.website.replace(/^https?:\/\//, '') %></a>
+                    <% } else { %>
+                      Not declared
+                    <% } %>
+                  </dd>
+                </div>
+                <div class="meta-item">
+                  <dt>Member since</dt>
+                  <dd><%= fmtDate(profileUser.createdAt) %></dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="record-sheet-foot">
+              <span>deauth / u/<%= profileUser.username %></span>
+              <span><%= profileUser.status === 'active' ? 'In good standing' : 'Access withdrawn' %></span>
+            </div>
+          </article>
+
+          <aside class="public-side">
+            <div class="side-block">
+              <h2>Standing</h2>
+              <p>
+                <% if (profileUser.status === 'active') { %>
+                  This member is active and permitted to use connected Tree services.
+                <% } else if (profileUser.status === 'suspended') { %>
+                  This member's access is on hold pending review.
+                <% } else { %>
+                  This member's access has been closed. The record remains for reference.
+                <% } %>
+              </p>
+            </div>
+
+            <div class="side-block">
+              <h2>Verification</h2>
+              <p>
+                Public fields only. Services should confirm standing through the
+                register rather than trusting a screenshot.
+              </p>
+              <div class="side-links" style="margin-top:10px;">
+                <a href="/api/verify/<%= profileUser.username %>" target="_blank" rel="noopener">JSON verification <span>GET</span></a>
+                <a href="/#access">API documentation <span>read</span></a>
+              </div>
+            </div>
+
+            <div class="side-block">
+              <h2>Registry</h2>
+              <div class="side-links">
+                <a href="/#register">Recent records <span><%= (typeof stats !== 'undefined' && stats && stats.members) ? stats.members + ' total' : 'open' %></span></a>
+                <% if (currentUser && currentUser.username === profileUser.username) { %>
+                  <a href="/dashboard">Your dashboard <span>open</span></a>
+                <% } else { %>
+                  <a href="/auth/discord">Claim your handle <span>join</span></a>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="aside-note">
+              <strong>A note on privacy</strong>
+              Email, Discord id, password, and API key are never published. A member
+              may leave fields blank; blank fields are shown as not declared, not guessed.
+            </div>
+          </aside>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/site-footer') %>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<body class="app">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="rail-backdrop" aria-hidden="true"></div>
+
+  <div class="shell">
+    <aside class="rail" aria-label="Workspace">
+      <div class="rail-top">
+        <a href="/dashboard" class="brand" aria-label="DEauth — dashboard">
+          <%- include('rings', { cls: 'brand-mark' }) %>
+          <span class="brand-word">DEauth</span>
+        </a>
+        <button class="rail-close" type="button" data-rail-close aria-label="Close menu">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg>
+        </button>
+      </div>
+
+      <nav class="rail-nav">
+        <p class="rail-label">Registry</p>
+        <a href="/dashboard" class="rail-link <%= page === 'overview' ? 'is-active' : '' %>"<% if (page === 'overview') { %> aria-current="page"<% } %>>
+          <span class="idx">01</span>
+          Overview
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2.2" y="2.2" width="5" height="5"/><rect x="8.8" y="2.2" width="5" height="5"/><rect x="2.2" y="8.8" width="5" height="5"/><rect x="8.8" y="8.8" width="5" height="5"/></svg>
+        </a>
+        <a href="/dashboard/edit" class="rail-link <%= page === 'edit' ? 'is-active' : '' %>"<% if (page === 'edit') { %> aria-current="page"<% } %>>
+          <span class="idx">02</span>
+          Profile
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="8" cy="5.2" r="2.6"/><path d="M2.8 13.4c.6-2.6 2.7-4 5.2-4s4.6 1.4 5.2 4"/></svg>
+        </a>
+        <a href="/dashboard/settings" class="rail-link <%= page === 'settings' ? 'is-active' : '' %>"<% if (page === 'settings') { %> aria-current="page"<% } %>>
+          <span class="idx">03</span>
+          Keys &amp; access
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="5.2" cy="8" r="2.6"/><path d="M7.8 8H14M11.4 8v2.4M13.2 8v2"/></svg>
+        </a>
+
+        <% if (currentUser && currentUser.isAdmin) { %>
+          <div class="rail-sep"></div>
+          <p class="rail-label">Custody</p>
+          <a href="/admin" class="rail-link <%= page === 'admin-overview' ? 'is-active' : '' %>"<% if (page === 'admin-overview') { %> aria-current="page"<% } %>>
+            <span class="idx">04</span>
+            Administration
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 2.2 13 4.4v3.4c0 3-2 5.2-5 6-3-.8-5-3-5-6V4.4L8 2.2Z"/></svg>
+          </a>
+          <a href="/admin/users" class="rail-link <%= page === 'admin-users' ? 'is-active' : '' %>"<% if (page === 'admin-users') { %> aria-current="page"<% } %>>
+            <span class="idx">05</span>
+            Members
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="6" cy="5.6" r="2.2"/><path d="M1.8 13c.5-2.2 2.2-3.4 4.2-3.4S9.7 10.8 10.2 13M11 3.8a2.1 2.1 0 0 1 0 4M12 9.8c1.2.4 2 1.4 2.3 3"/></svg>
+          </a>
+        <% } %>
+
+        <div class="rail-sep"></div>
+        <p class="rail-label">Elsewhere</p>
+        <a href="/u/<%= currentUser.username %>" class="rail-link">
+          <span class="idx">↗</span>
+          Public record
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M6 3.5h6.5V10M12.5 3.5 4 12"/></svg>
+        </a>
+        <a href="/" class="rail-link">
+          <span class="idx">←</span>
+          Landing page
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13.5 8h-11M6.5 3.5 2 8l4.5 4.5"/></svg>
+        </a>
+      </nav>
+
+      <div class="rail-foot">
+        <div class="rail-user">
+          <img class="avatar avatar-sm" src="<%= currentUser.getAvatarURL(64) %>" alt="">
+          <div class="rail-user-meta">
+            <p class="rail-user-name"><%= currentUser.fullName || currentUser.discordGlobalName || currentUser.username %></p>
+            <p class="rail-user-handle">@<%= currentUser.username || currentUser.discordUsername %></p>
+          </div>
+        </div>
+        <div class="rail-actions">
+          <a href="/dashboard/settings">Settings</a>
+          <a href="/auth/logout">Sign out</a>
+        </div>
+        <% if (typeof demoMode !== 'undefined' && demoMode) { %>
+          <p class="rail-demo">Demo workspace / <a href="/demo" style="color:var(--ink);border-bottom:1px solid var(--rule-strong);">switch member</a></p>
+        <% } %>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="app-bar">
+        <div class="bar-left" style="display:flex;align-items:center;gap:14px;min-width:0;">
+          <button class="bar-toggle" type="button" data-rail-toggle aria-label="Open menu" aria-expanded="false">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg>
+          </button>
+          <div class="crumb">
+            <span><%= typeof crumbSection !== 'undefined' ? crumbSection : 'Registry' %></span>
+            <span class="slash">/</span>
+            <strong><%= typeof crumbCurrent !== 'undefined' ? crumbCurrent : 'Overview' %></strong>
+          </div>
+        </div>
+        <div class="bar-right">
+          <% if (currentUser.status === 'banned') { %>
+            <span class="status-dot is-banned">Closed</span>
+          <% } else if (currentUser.status === 'suspended') { %>
+            <span class="status-dot is-banned">On hold</span>
+          <% } else { %>
+            <span class="status-dot">In good standing</span>
+          <% } %>
+          <a class="bar-link" href="/u/<%= currentUser.username %>">
+            Public record
+            <%- include('arrow') %>
+          </a>
+        </div>
+      </header>
+
+      <main class="app-content" id="main-content">

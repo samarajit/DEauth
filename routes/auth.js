@@ -3,22 +3,50 @@ const passport = require('passport');
 const User = require('../models/User');
 const { isAuthenticated } = require('../middleware/auth');
 
-// ─── Discord OAuth2 Login ───
-router.get('/discord', passport.authenticate('discord'));
+const DEMO = process.env.DEMO_MODE === 'true';
 
-// ─── Discord Callback ───
-router.get('/discord/callback',
-  passport.authenticate('discord', { failureRedirect: '/', failureFlash: true }),
-  (req, res) => {
-    if (req.user.status === 'banned') {
-      return res.redirect('/banned');
+if (DEMO) {
+  const { primaryUser, findByUsername } = require('../demo/store');
+
+  // ─── Demo session ───
+  // Opens a real session as a seeded member. /auth/demo?as=om switches member.
+  router.get('/demo', (req, res) => {
+    const target = findByUsername(req.query.as) || primaryUser();
+    if (!target) {
+      req.flash('error', 'Demo member unavailable.');
+      return res.redirect('/');
     }
-    if (!req.user.profileCompleted) {
-      return res.redirect('/auth/complete-profile');
+
+    req.login(target, () => {
+      target.lastLogin = new Date();
+      req.flash('success', 'Demo session opened as @' + target.username + '. Changes stay in memory.');
+      if (target.status === 'banned') return res.redirect('/banned');
+      if (!target.profileCompleted) return res.redirect('/auth/complete-profile');
+      res.redirect('/dashboard');
+    });
+  });
+
+  router.get('/discord', (req, res) => res.redirect('/auth/demo'));
+
+  router.get('/discord/callback', (req, res) => res.redirect('/dashboard'));
+} else {
+  // ─── Discord OAuth2 Login ───
+  router.get('/discord', passport.authenticate('discord'));
+
+  // ─── Discord Callback ───
+  router.get('/discord/callback',
+    passport.authenticate('discord', { failureRedirect: '/', failureFlash: true }),
+    (req, res) => {
+      if (req.user.status === 'banned') {
+        return res.redirect('/banned');
+      }
+      if (!req.user.profileCompleted) {
+        return res.redirect('/auth/complete-profile');
+      }
+      res.redirect('/dashboard');
     }
-    res.redirect('/dashboard');
-  }
-);
+  );
+}
 
 // ─── Complete Profile Page ───
 router.get('/complete-profile', isAuthenticated, (req, res) => {
@@ -53,6 +81,11 @@ router.post('/complete-profile', isAuthenticated, async (req, res) => {
     }
     if (!fullName || fullName.trim().length === 0) {
       errors.push('Full name is required.');
+    }
+
+    if (errors.length > 0) {
+      req.flash('error', errors.join(' '));
+      return res.redirect('/auth/complete-profile');
     }
 
     // Check unique username
@@ -97,7 +130,7 @@ router.post('/complete-profile', isAuthenticated, async (req, res) => {
 
     await user.save();
 
-    req.flash('success', 'Welcome to Tree! Your profile is complete.');
+    req.flash('success', 'Your record is complete. Welcome to the register.');
     res.redirect('/dashboard');
   } catch (err) {
     console.error('Profile completion error:', err);

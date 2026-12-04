@@ -1,301 +1,242 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <title><%= targetUser.username || 'User' %> — DEauth Admin</title>
+  <title><%= targetUser.username || 'Member' %> — DEauth administration</title>
   <%- include('../partials/head') %>
 </head>
-<body class="bg-dark-950 text-dark-200 min-h-screen">
-  <div class="flex min-h-screen">
+<%- include('../partials/app-shell-start', { page: page, crumbSection: 'Custody', crumbCurrent: '@' + (targetUser.username || targetUser.discordId) }) %>
 
-    <!-- Admin Sidebar -->
-    <aside class="w-64 bg-dark-900/50 border-r border-dark-800 flex flex-col fixed h-full z-20">
-      <div class="p-6 border-b border-dark-800">
-        <a href="/admin" class="flex items-center gap-3">
-          <img src="/tree.png" alt="Tree" class="w-9 h-9 object-contain">
-          <div><span class="text-lg font-bold bg-gradient-to-r from-amber-400 to-amber-300 bg-clip-text text-transparent">Tree</span><span class="text-xs text-dark-500 block -mt-1">Admin Panel</span></div>
-        </a>
-      </div>
-      <nav class="flex-1 p-4 space-y-1">
-        <a href="/admin" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-dark-400 hover:text-dark-200 hover:bg-dark-800/50 transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
-          Overview
-        </a>
-        <a href="/admin/users" class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-amber-500/10 text-amber-400 transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
-          Users
-        </a>
-        <div class="pt-4 mt-4 border-t border-dark-800">
-          <a href="/dashboard" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-dark-400 hover:text-dark-200 hover:bg-dark-800/50 transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
-            Back to Dashboard
-          </a>
-        </div>
-      </nav>
-    </aside>
+  <%- include('../partials/flash') %>
 
-    <main class="flex-1 ml-64 p-8">
-      <!-- Flash -->
-      <% if (success && success.length > 0) { %>
-        <div class="mb-6 px-4 py-3 bg-tree-500/10 border border-tree-500/20 rounded-xl text-tree-400 text-sm"><%= success %></div>
+  <div class="page-head-row">
+    <div class="page-head">
+      <p class="eyebrow">Custody / @<%= targetUser.username || targetUser.discordId %></p>
+      <h1>Member <em>record.</em></h1>
+      <p class="sub">
+        Record no. <%= memberNo(targetUser._id) %>. Changes made here are visible to
+        every connected service immediately.
+      </p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-line" href="/admin/users">All members</a>
+      <% if (targetUser.username && targetUser.profileCompleted) { %>
+        <a class="btn btn-line" href="/u/<%= targetUser.username %>">Public record <%- include('../partials/arrow') %></a>
       <% } %>
-      <% if (error && error.length > 0) { %>
-        <div class="mb-6 px-4 py-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm"><%= error %></div>
-      <% } %>
+    </div>
+  </div>
 
-      <!-- Breadcrumb -->
-      <div class="flex items-center gap-2 text-sm text-dark-500 mb-6">
-        <a href="/admin/users" class="hover:text-dark-300 transition-colors">Users</a>
-        <span>→</span>
-        <span class="text-dark-300"><%= targetUser.username || targetUser.discordUsername %></span>
-      </div>
+  <div class="detail-grid">
+    <div class="detail-col">
 
-      <div class="max-w-4xl">
-
-        <!-- User Profile Card -->
-        <div class="glass rounded-2xl p-8 mb-6 <%= targetUser.status === 'banned' ? 'border border-red-500/30' : '' %>">
-          <div class="flex items-start gap-6">
-            <img src="<%= targetUser.getAvatarURL(128) %>" alt="" class="w-24 h-24 rounded-2xl ring-4 <%= targetUser.status === 'banned' ? 'ring-red-500/30' : 'ring-dark-700' %>">
-            <div class="flex-1">
-              <div class="flex items-center gap-3 mb-1 flex-wrap">
-                <h1 class="text-2xl font-bold text-dark-100"><%= targetUser.fullName || targetUser.discordUsername %></h1>
-                <% if (targetUser.isAdmin) { %>
-                  <span class="px-2 py-0.5 bg-amber-500/10 text-amber-400 rounded-full text-xs font-medium">👑 Admin</span>
-                <% } %>
-                <% if (targetUser.status === 'banned') { %>
-                  <span class="px-2 py-0.5 bg-red-500/10 text-red-400 rounded-full text-xs font-medium flex items-center gap-1">
-                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M7 4a3 3 0 00-.1 5.982A4.003 4.003 0 004 12.75a4.003 4.003 0 002.9 3.768A3 3 0 107 4zm10 0a3 3 0 00-.1 5.982A4.003 4.003 0 0014 12.75a4.003 4.003 0 002.9 3.768A3 3 0 1017 4z"/></svg>
-                    Banned
-                  </span>
-                <% } %>
-                <% targetUser.tags.forEach(tag => { %>
-                  <% if (tag === 'verified') { %>
-                    <span class="px-2 py-0.5 bg-blue-500/10 text-blue-400 rounded-full text-xs font-medium flex items-center gap-1">
-                      <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/></svg>
-                      Verified
-                    </span>
-                  <% } else if (tag === 'blacklisted') { %>
-                    <span class="px-2 py-0.5 bg-red-500/10 text-red-400 rounded-full text-xs font-medium flex items-center gap-1">
-                      <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-                      Blacklisted
-                    </span>
-                  <% } else if (tag === 'whitelisted') { %>
-                    <span class="px-2 py-0.5 bg-green-500/10 text-green-400 rounded-full text-xs font-medium flex items-center gap-1">
-                      <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                      Whitelisted
-                    </span>
-                  <% } %>
-                <% }); %>
-              </div>
-              <p class="text-dark-400">@<%= targetUser.username || 'no-username' %></p>
-              <% if (targetUser.bio) { %>
-                <p class="text-dark-300 mt-2 text-sm"><%= targetUser.bio %></p>
+      <section class="sheet">
+        <div class="record-head">
+          <img class="avatar avatar-xl avatar-square avatar-ring" src="<%= targetUser.getAvatarURL(256) %>" alt="">
+          <div class="record-id">
+            <h2 class="record-name"><%= targetUser.fullName || targetUser.discordGlobalName || targetUser.discordUsername %></h2>
+            <p class="record-handle">@<%= targetUser.username || 'handle not set' %> &middot; <%= roleLabel(targetUser.role) %></p>
+            <div class="record-tags">
+              <% if (targetUser.status === 'banned') { %>
+                <span class="tag tag-banned">Closed</span>
+              <% } else if (targetUser.status === 'suspended') { %>
+                <span class="tag tag-suspended">On hold</span>
+              <% } else { %>
+                <span class="tag tag-active">Active</span>
               <% } %>
-              <% if (targetUser.status === 'banned' && targetUser.banReason) { %>
-                <div class="mt-3 p-3 bg-red-500/5 border border-red-500/20 rounded-xl">
-                  <p class="text-sm text-red-400"><strong>Ban reason:</strong> <%= targetUser.banReason %></p>
-                  <p class="text-xs text-red-400/60 mt-1">Banned on <%= new Date(targetUser.bannedAt).toLocaleString() %></p>
+              <% if (targetUser.isAdmin) { %><span class="tag tag-admin">Administrator</span><% } %>
+              <% targetUser.tags.forEach(function (tag) { %>
+                <span class="tag tag-<%= tag %>"><%= tag %></span>
+              <% }); %>
+            </div>
+          </div>
+          <%- include('../partials/rings') %>
+        </div>
+
+        <% if (targetUser.status === 'banned') { %>
+          <div class="ban-note">
+            <b>Closure on record</b>
+            <%= targetUser.banReason || 'No reason provided.' %>
+            <% if (targetUser.bannedAt) { %>
+              <div class="mono" style="margin-top:5px;font-size:8.5px;">Recorded <%= fmtDateTime(targetUser.bannedAt) %></div>
+            <% } %>
+          </div>
+        <% } %>
+
+        <dl class="meta-table">
+          <div class="meta-item">
+            <dt>Email</dt>
+            <dd><%= targetUser.email || 'Not set' %></dd>
+          </div>
+          <div class="meta-item">
+            <dt>Discord</dt>
+            <dd>@<%= targetUser.discordUsername || 'unknown' %></dd>
+          </div>
+          <div class="meta-item">
+            <dt>Location</dt>
+            <dd><%= targetUser.location || 'Not declared' %></dd>
+          </div>
+          <div class="meta-item">
+            <dt>Timezone</dt>
+            <dd><%= targetUser.timezone || 'UTC' %></dd>
+          </div>
+          <div class="meta-item">
+            <dt>Website</dt>
+            <dd>
+              <% if (safeUrl(targetUser.website)) { %>
+                <a href="<%= safeUrl(targetUser.website) %>" target="_blank" rel="noopener noreferrer"><%= targetUser.website.replace(/^https?:\/\//, '') %></a>
+              <% } else { %>
+                Not declared
+              <% } %>
+            </dd>
+          </div>
+          <div class="meta-item">
+            <dt>Discord id</dt>
+            <dd class="mono" style="font-size:11px;"><%= targetUser.discordId %></dd>
+          </div>
+        </dl>
+
+        <div class="identity-foot">
+          <span class="mono">Registered <%= fmtDate(targetUser.createdAt) %> / updated <%= timeAgo(targetUser.updatedAt) %></span>
+          <span class="mono"><%= targetUser.profileCompleted ? 'Profile complete' : 'Profile incomplete' %></span>
+        </div>
+      </section>
+
+      <section class="sheet" aria-labelledby="ledger-title">
+        <div class="sheet-head">
+          <h2 id="ledger-title">Register ledger</h2>
+          <span class="label">Private</span>
+        </div>
+        <div class="sheet-body">
+          <div class="standing-row" style="padding-top:0;">
+            <span class="k">Record id</span>
+            <span class="v mono" style="font-size:10.5px;"><%= targetUser._id %></span>
+          </div>
+          <div class="standing-row">
+            <span class="k">Service access</span>
+            <span class="v <%= targetUser.canAccessServices() ? 'access-yes' : 'access-no' %>">
+              <%= targetUser.canAccessServices() ? 'Permitted' : 'Blocked' %>
+            </span>
+          </div>
+          <div class="standing-row">
+            <span class="k">Last sign-in</span>
+            <span class="v"><%= targetUser.lastLogin ? fmtDateTime(targetUser.lastLogin) : 'Never' %></span>
+          </div>
+          <div class="standing-row">
+            <span class="k">Profile updated</span>
+            <span class="v"><%= fmtDateTime(targetUser.updatedAt) %></span>
+          </div>
+          <div class="standing-row">
+            <span class="k">Joined</span>
+            <span class="v"><%= fmtDateTime(targetUser.createdAt) %></span>
+          </div>
+          <div class="standing-row">
+            <span class="k">API key</span>
+            <span class="v mono" style="font-size:10.5px;"><%= targetUser.apiKey ? 'issued' : 'none' %></span>
+          </div>
+        </div>
+      </section>
+
+      <% if (targetUser.bio) { %>
+        <section class="sheet">
+          <div class="sheet-head">
+            <h2>Statement</h2>
+            <span class="label">Public</span>
+          </div>
+          <div class="sheet-body">
+            <p style="font-size:14px;line-height:1.75;color:var(--ink-soft);"><%= targetUser.bio %></p>
+          </div>
+        </section>
+      <% } %>
+
+    </div>
+
+    <aside class="detail-col">
+
+      <section class="sheet" aria-labelledby="actions-title">
+        <div class="sheet-head">
+          <h2 id="actions-title">Custody actions</h2>
+          <span class="label">Recorded</span>
+        </div>
+        <div class="sheet-body">
+
+          <div class="action-group">
+            <span class="ag-title">Standing</span>
+            <% if (targetUser.isAdmin) { %>
+              <p class="ag-desc">Administrators cannot be closed. Remove admin access first.</p>
+              <button class="btn btn-line btn-block btn-sm" type="button" disabled>Close record</button>
+            <% } else if (targetUser.status === 'banned') { %>
+              <p class="ag-desc">Reinstating clears the reason and the closure date from the record.</p>
+              <form action="/admin/users/<%= targetUser._id %>/toggle-ban" method="POST" data-confirm="Reinstate @<%= targetUser.username %>?">
+                <button class="btn btn-line btn-block btn-sm" type="submit">Reinstate record</button>
+              </form>
+            <% } else { %>
+              <form action="/admin/users/<%= targetUser._id %>/toggle-ban" method="POST" data-confirm="Close @<%= targetUser.username %>'s record? Their services will be blocked immediately.">
+                <div class="row">
+                  <input type="text" name="banReason" placeholder="Reason for closure" maxlength="200" aria-label="Reason for closure">
+                  <button class="btn btn-danger btn-sm" type="submit">Close</button>
                 </div>
-              <% } %>
-            </div>
+              </form>
+            <% } %>
           </div>
-        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-
-          <!-- User Details -->
-          <div class="glass rounded-2xl p-6">
-            <h3 class="text-lg font-semibold text-dark-100 mb-4">User Details</h3>
-            <div class="space-y-3 text-sm">
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">ID</span>
-                <span class="text-dark-300 font-mono text-xs"><%= targetUser._id %></span>
-              </div>
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">Email</span>
-                <span class="text-dark-300"><%= targetUser.email || '—' %></span>
-              </div>
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">Role</span>
-                <span class="text-dark-300 capitalize"><%= targetUser.role %></span>
-              </div>
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">Location</span>
-                <span class="text-dark-300"><%= targetUser.location || '—' %></span>
-              </div>
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">Website</span>
-                <span class="text-dark-300"><%= targetUser.website ? `<a href="${targetUser.website}" class="text-tree-400 hover:underline" target="_blank">${targetUser.website}</a>` : '—' %></span>
-              </div>
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">Timezone</span>
-                <span class="text-dark-300"><%= targetUser.timezone %></span>
-              </div>
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">Joined</span>
-                <span class="text-dark-300"><%= new Date(targetUser.createdAt).toLocaleString() %></span>
-              </div>
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">Last Login</span>
-                <span class="text-dark-300"><%= targetUser.lastLogin ? new Date(targetUser.lastLogin).toLocaleString() : '—' %></span>
-              </div>
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">Profile Complete</span>
-                <span class="flex items-center gap-1 text-dark-300">
-                  <% if (targetUser.profileCompleted) { %>
-                    <svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/></svg>
-                    <span>Yes</span>
+          <div class="action-group">
+            <span class="ag-title">Tags</span>
+            <p class="ag-desc">Services read these tags through the access check.</p>
+            <div class="row">
+              <% ['verified','whitelisted','blacklisted'].forEach(function (tag) { %>
+                <form action="/admin/users/<%= targetUser._id %>/toggle-tag" method="POST">
+                  <input type="hidden" name="tag" value="<%= tag %>">
+                  <% if (targetUser.hasTag(tag)) { %>
+                    <button class="btn btn-line btn-sm" type="submit" title="Remove <%= tag %>">Remove <%= tag %></button>
                   <% } else { %>
-                    <svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-                    <span>No</span>
+                    <button class="btn btn-line btn-sm" type="submit" title="Add <%= tag %>">Add <%= tag %></button>
                   <% } %>
-                </span>
-              </div>
-              <div class="flex justify-between py-2">
-                <span class="text-dark-500">Can Access Services</span>
-                <span class="flex items-center gap-1 <%= targetUser.canAccessServices() ? 'text-tree-400' : 'text-red-400' %>">
-                  <% if (targetUser.canAccessServices()) { %>
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/></svg>
-                    <span>Yes</span>
-                  <% } else { %>
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-                    <span>No</span>
-                  <% } %>
-                </span>
-              </div>
+                </form>
+              <% }); %>
             </div>
           </div>
 
-          <!-- Discord Info -->
-          <div class="glass rounded-2xl p-6">
-            <h3 class="text-lg font-semibold text-dark-100 mb-4">Discord Info</h3>
-            <div class="space-y-3 text-sm">
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">Discord ID</span>
-                <span class="text-dark-300 font-mono text-xs"><%= targetUser.discordId %></span>
-              </div>
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">Username</span>
-                <span class="text-dark-300"><%= targetUser.discordUsername %></span>
-              </div>
-              <div class="flex justify-between py-2 border-b border-dark-800">
-                <span class="text-dark-500">Global Name</span>
-                <span class="text-dark-300"><%= targetUser.discordGlobalName || '—' %></span>
-              </div>
-              <div class="flex justify-between py-2">
-                <span class="text-dark-500">Discord Email</span>
-                <span class="text-dark-300"><%= targetUser.discordEmail || '—' %></span>
-              </div>
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-dark-800">
-              <h4 class="text-sm font-semibold text-dark-300 mb-2">API Key</h4>
-              <code class="block px-3 py-2 bg-dark-950 rounded-lg text-xs font-mono text-dark-400 break-all border border-dark-800"><%= targetUser.apiKey || '—' %></code>
-            </div>
-          </div>
-        </div>
-
-        <!-- ─── Admin Actions ─── -->
-        <div class="glass rounded-2xl p-8">
-          <h3 class="text-lg font-semibold text-dark-100 mb-6">Admin Actions</h3>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-
-            <!-- Tags -->
-            <div>
-              <h4 class="text-sm font-semibold text-dark-300 mb-4 uppercase tracking-wider">Tags</h4>
-              <div class="space-y-3">
-                <% ['verified', 'blacklisted', 'whitelisted'].forEach(tag => { %>
-                  <form action="/admin/users/<%= targetUser._id %>/toggle-tag" method="POST" class="flex items-center justify-between p-3 rounded-xl bg-dark-900/50 border border-dark-800">
-                    <input type="hidden" name="tag" value="<%= tag %>">
-                    <div class="flex items-center gap-2">
-                      <% if (tag === 'verified') { %>
-                        <svg class="w-4 h-4 text-blue-400" fill="currentColor" viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/></svg>
-                        <span class="text-dark-300 capitalize">Verified</span>
-                      <% } else if (tag === 'blacklisted') { %>
-                        <svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-                        <span class="text-dark-300 capitalize">Blacklisted</span>
-                      <% } else { %>
-                        <svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                        <span class="text-dark-300 capitalize">Whitelisted</span>
-                      <% } %>
-                    </div>
-                    <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-medium transition-colors
-                      <%= targetUser.hasTag(tag)
-                        ? 'bg-dark-700 text-dark-300 hover:bg-red-500/20 hover:text-red-400'
-                        : 'bg-tree-600/20 text-tree-400 hover:bg-tree-600/30'
-                      %>">
-                      <%= targetUser.hasTag(tag) ? 'Remove' : 'Add' %>
-                    </button>
-                  </form>
-                <% }); %>
-              </div>
-            </div>
-
-            <!-- Role -->
-            <div>
-              <h4 class="text-sm font-semibold text-dark-300 mb-4 uppercase tracking-wider">Role</h4>
-              <form action="/admin/users/<%= targetUser._id %>/change-role" method="POST" class="space-y-3">
-                <select name="role" class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 focus:outline-none focus:border-amber-500 transition-colors">
+          <div class="action-group">
+            <span class="ag-title">Discipline</span>
+            <form action="/admin/users/<%= targetUser._id %>/change-role" method="POST">
+              <div class="row">
+                <select name="role" aria-label="Discipline">
                   <option value="engineering" <%= targetUser.role === 'engineering' ? 'selected' : '' %>>Engineering</option>
                   <option value="coding" <%= targetUser.role === 'coding' ? 'selected' : '' %>>Coding</option>
                   <option value="arts" <%= targetUser.role === 'arts' ? 'selected' : '' %>>Arts</option>
                   <option value="literature" <%= targetUser.role === 'literature' ? 'selected' : '' %>>Literature</option>
-                  <option value="other" <%= targetUser.role === 'other' ? 'selected' : '' %>>Other</option>
+                  <option value="other" <%= targetUser.role === 'other' ? 'selected' : '' %>>Unclassified</option>
                 </select>
-                <button type="submit" class="w-full py-2.5 bg-amber-600/20 text-amber-400 hover:bg-amber-600/30 rounded-xl text-sm font-medium transition-colors">
-                  Update Role
-                </button>
-              </form>
-
-              <!-- Admin Toggle -->
-              <% if (!targetUser._id.equals(currentUser._id)) { %>
-                <div class="mt-6 pt-4 border-t border-dark-800">
-                  <form action="/admin/users/<%= targetUser._id %>/toggle-admin" method="POST">
-                    <button type="submit" onclick="return confirm('Are you sure you want to <%= targetUser.isAdmin ? 'remove' : 'grant' %> admin access?')"
-                            class="w-full py-2.5 rounded-xl text-sm font-medium transition-colors
-                            <%= targetUser.isAdmin
-                              ? 'bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20'
-                              : 'bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/20'
-                            %>">
-                      <%= targetUser.isAdmin ? '👑 Remove Admin' : '👑 Make Admin' %>
-                    </button>
-                  </form>
-                </div>
-              <% } %>
-            </div>
+                <button class="btn btn-line btn-sm" type="submit">Save</button>
+              </div>
+            </form>
           </div>
 
-          <!-- Ban/Unban -->
-          <% if (!targetUser.isAdmin) { %>
-            <div class="mt-8 pt-6 border-t border-dark-800">
-              <h4 class="text-sm font-semibold text-dark-300 mb-4 uppercase tracking-wider">
-                <%= targetUser.status === 'banned' ? '🚫 User is Banned' : 'Ban Management' %>
-              </h4>
-              <form action="/admin/users/<%= targetUser._id %>/toggle-ban" method="POST">
-                <% if (targetUser.status !== 'banned') { %>
-                  <div class="mb-4">
-                    <label class="block text-sm text-dark-400 mb-2">Ban Reason</label>
-                    <input type="text" name="banReason" placeholder="Reason for banning..."
-                           class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 focus:outline-none focus:border-red-500 transition-colors">
-                  </div>
-                  <button type="submit" onclick="return confirm('Ban this user? They will lose access to all services.')"
-                          class="px-8 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition-colors">
-                    🚫 Ban User
-                  </button>
-                  <p class="text-xs text-dark-600 mt-2">User will not be deleted but will lose access to all connected services.</p>
-                <% } else { %>
-                  <button type="submit" onclick="return confirm('Unban this user?')"
-                          class="px-8 py-3 bg-tree-600 hover:bg-tree-700 text-white font-medium rounded-xl transition-colors">
-                    ✅ Unban User
-                  </button>
-                  <p class="text-xs text-dark-600 mt-2">User will regain access to all connected services.</p>
-                <% } %>
+          <div class="action-group">
+            <span class="ag-title">Administrator</span>
+            <p class="ag-desc">
+              <%= targetUser.isAdmin ? 'This member can read the whole register and change any record.' : 'This member has no custody access.' %>
+            </p>
+            <% if (String(targetUser._id) === String(currentUser._id)) { %>
+              <button class="btn btn-line btn-block btn-sm" type="button" disabled>This is your own record</button>
+            <% } else { %>
+              <form action="/admin/users/<%= targetUser._id %>/toggle-admin" method="POST" data-confirm="Change administrator access for @<%= targetUser.username %>?">
+                <button class="<%= targetUser.isAdmin ? 'btn btn-danger' : 'btn btn-line' %> btn-block btn-sm" type="submit">
+                  <%= targetUser.isAdmin ? 'Remove administrator access' : 'Grant administrator access' %>
+                </button>
               </form>
-            </div>
-          <% } %>
+            <% } %>
+          </div>
+
         </div>
+      </section>
+
+      <div class="aside-note">
+        <strong>Record note</strong>
+        Every action on this page is applied to the member's record and takes effect
+        on the next access check. There is no undo log beyond the current fields.
       </div>
-    </main>
+
+    </aside>
   </div>
-</body>
-</html>
+
+<%- include('../partials/app-shell-end') %>
