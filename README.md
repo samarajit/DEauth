@@ -37,7 +37,7 @@ Open `http://localhost:3000`.
 
 - `/` is the landing page.
 - `/demo` lists the seeded members and the states they demonstrate.
-- `samar` is an administrator, `ananya` a verified member, `omchavan` is mid-onboarding, and `arjun` is closed.
+- `keeper` is an administrator, `ananya` a verified member, `omchavan` is mid-onboarding, and `arjun` is closed.
 
 Demo data lives in memory (`demo/store.js`) and resets when the process stops. Edits, password changes, key rotation, tags, and bans all work inside the demo.
 
@@ -139,4 +139,4 @@ lib/avatar.js           Deterministic SVG avatars for demo records
 - Sessions last seven days and are stored in MongoDB outside demo mode.
 - The API keys in demo mode are not production credentials.
 
-Built by [samar](https://github.com/samarajit).
+Built for the Tree community.

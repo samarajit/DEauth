@@ -1,7 +1,7 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a href="/" class="brand" aria-label="DEauth — home">
-      <%- include('rings', { cls: 'brand-mark' }) %>
+      <%- include('logo') %>
       <span class="brand-word">DEauth</span>
           <span class="brand-exe">.EXE</span>
       <span class="brand-sub">Identity<br>register</span>
@@ -20,7 +20,6 @@
     </nav>
 
     <div class="header-actions">
-      <span class="header-signal" aria-hidden="true"><i></i>Live / 0.99</span>
       <% if (currentUser) { %>
         <a class="btn btn-acid btn-sm" href="/dashboard">Your record <%- include('arrow') %></a>
       <% } else { %>

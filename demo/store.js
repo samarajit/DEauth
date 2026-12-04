@@ -21,16 +21,16 @@ function daysAgo(n) {
 
 const SEED = [
   {
-    username: 'samar',
-    fullName: 'Samar Jit',
-    email: 'samar@tree.local',
+    username: 'keeper',
+    fullName: 'Keeper',
+    email: 'keeper@tree.local',
     role: 'engineering',
     tags: ['verified', 'whitelisted'],
     isAdmin: true,
-    location: 'Kolhapur, India',
+    location: 'Tree / online',
     timezone: 'Asia/Kolkata',
-    website: 'https://samar.dev',
-    bio: 'Keeps the register in order. Mostly writes backend code and fixes things that were not broken until last Tuesday.',
+    website: '',
+    bio: 'Holds custody of the register. Approves entrances, reviews standing, and keeps the paper trail in one place.',
     joined: 386
   },
   {

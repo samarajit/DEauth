@@ -29,7 +29,7 @@
   <% } %>
 
   <div class="page-head-row">
-    <div class="page-head">
+    <div class="page-head" data-ghost="RECORD">
       <p class="eyebrow">Member record / no. <%= memberNo(user._id) %></p>
       <h1>Welcome back, <em><%= (user.fullName || user.username || 'member').split(' ')[0] %>.</em></h1>
       <p class="sub">

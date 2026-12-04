@@ -6,7 +6,7 @@
     <aside class="rail" aria-label="Workspace">
       <div class="rail-top">
         <a href="/dashboard" class="brand" aria-label="DEauth — dashboard">
-          <%- include('rings', { cls: 'brand-mark' }) %>
+          <%- include('logo') %>
           <span class="brand-word">DEauth</span>
           <span class="brand-exe">.EXE</span>
         </a>
@@ -86,6 +86,7 @@
           <button class="bar-toggle" type="button" data-rail-toggle aria-label="Open menu" aria-expanded="false">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg>
           </button>
+          <a href="/dashboard" class="bar-brand" aria-label="DEauth — dashboard"><%- include('logo') %></a>
           <div class="crumb">
             <span><%= typeof crumbSection !== 'undefined' ? crumbSection : 'Registry' %></span>
             <span class="slash">/</span>
