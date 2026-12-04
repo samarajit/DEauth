@@ -1,149 +1,164 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <title>Complete Your Profile — DEauth</title>
+  <title>Complete your profile — DEauth</title>
   <%- include('partials/head') %>
 </head>
-<body class="bg-dark-950 text-dark-200 min-h-screen">
+<body>
+  <div class="auth-shell">
+    <aside class="auth-aside">
+      <a href="/" class="brand" aria-label="DEauth — home">
+        <%- include('partials/logo') %>
+        <span class="brand-word">DEauth</span>
+          <span class="brand-exe">.EXE</span>
+        <span class="brand-sub">Identity<br>register</span>
+      </a>
 
-  <div class="fixed inset-0 overflow-hidden pointer-events-none">
-    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-tree-500/5 rounded-full blur-3xl"></div>
-  </div>
+      <div class="auth-aside-inner">
+        <p class="eyebrow">One sitting</p>
+        <h1>Declare yourself, <em>once.</em></h1>
+        <p>
+          This is the record every Tree service will read: name, discipline,
+          location, and a short statement. You will not be asked for it again.
+        </p>
 
-  <div class="relative z-10 min-h-screen flex items-center justify-center p-6">
-    <div class="w-full max-w-2xl">
-
-      <!-- Header -->
-      <div class="text-center mb-8">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-tree-400 to-tree-600 flex items-center justify-center mx-auto mb-4">
-          <svg class="w-9 h-9 text-white" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2L8 8h3v4H8l4 6 4-6h-3V8h3L12 2zM7 18h10v2H7v-2z"/>
-          </svg>
-        </div>
-        <h1 class="text-3xl font-bold text-dark-100">Complete Your Profile</h1>
-        <p class="text-dark-400 mt-2">Welcome, <strong class="text-tree-400"><%= user.discordGlobalName || user.discordUsername %></strong>! Set up your Tree identity.</p>
+        <ol class="note-list">
+          <li>
+            <b>i.</b>
+            <span>Discord connected<span class="note">@<%= user.discordUsername %></span></span>
+          </li>
+          <li>
+            <b>ii.</b>
+            <span>Complete the record<span class="note">This page. About a minute.</span></span>
+          </li>
+          <li>
+            <b>iii.</b>
+            <span>Receive an access key<span class="note">Issued automatically on save.</span></span>
+          </li>
+        </ol>
       </div>
 
-      <!-- Flash Messages -->
-      <% if (error && error.length > 0) { %>
-        <div class="mb-6 px-4 py-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm">
-          <%= error %>
-        </div>
-      <% } %>
+      <div class="auth-aside-foot">
+        <span>Tree register</span>
+        <span>OAuth2 / identify + email</span>
+      </div>
+      <%- include('partials/rings') %>
+    </aside>
 
-      <!-- Form -->
-      <form action="/auth/complete-profile" method="POST" class="glass rounded-2xl p-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <main class="auth-main">
+      <div class="auth-main-inner">
 
-          <!-- Username -->
-          <div>
-            <label class="block text-sm font-medium text-dark-300 mb-2">Username *</label>
-            <input type="text" name="username" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_-]+"
-                   placeholder="john_doe"
-                   class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 placeholder-dark-500 focus:outline-none focus:border-tree-500 focus:ring-1 focus:ring-tree-500 transition-colors">
-            <p class="text-xs text-dark-500 mt-1">Letters, numbers, underscores, hyphens</p>
-          </div>
-
-          <!-- Email -->
-          <div>
-            <label class="block text-sm font-medium text-dark-300 mb-2">Email *</label>
-            <input type="email" name="email" required
-                   value="<%= user.discordEmail || '' %>"
-                   placeholder="john@example.com"
-                   class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 placeholder-dark-500 focus:outline-none focus:border-tree-500 focus:ring-1 focus:ring-tree-500 transition-colors">
-          </div>
-
-          <!-- Full Name -->
-          <div class="md:col-span-2">
-            <label class="block text-sm font-medium text-dark-300 mb-2">Full Name *</label>
-            <input type="text" name="fullName" required maxlength="100"
-                   placeholder="John Doe"
-                   class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 placeholder-dark-500 focus:outline-none focus:border-tree-500 focus:ring-1 focus:ring-tree-500 transition-colors">
-          </div>
-
-          <!-- Password -->
-          <div>
-            <label class="block text-sm font-medium text-dark-300 mb-2">Password *</label>
-            <input type="password" name="password" required minlength="8"
-                   placeholder="Min. 8 characters"
-                   class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 placeholder-dark-500 focus:outline-none focus:border-tree-500 focus:ring-1 focus:ring-tree-500 transition-colors">
-            <p class="text-xs text-dark-500 mt-1">Used for profile edit verification</p>
-          </div>
-
-          <!-- Confirm Password -->
-          <div>
-            <label class="block text-sm font-medium text-dark-300 mb-2">Confirm Password *</label>
-            <input type="password" name="confirmPassword" required minlength="8"
-                   placeholder="Repeat password"
-                   class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 placeholder-dark-500 focus:outline-none focus:border-tree-500 focus:ring-1 focus:ring-tree-500 transition-colors">
-          </div>
-
-          <!-- Bio -->
-          <div class="md:col-span-2">
-            <label class="block text-sm font-medium text-dark-300 mb-2">Bio</label>
-            <textarea name="bio" rows="3" maxlength="500"
-                      placeholder="Tell us about yourself..."
-                      class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 placeholder-dark-500 focus:outline-none focus:border-tree-500 focus:ring-1 focus:ring-tree-500 transition-colors resize-none"></textarea>
-          </div>
-
-          <!-- Role -->
-          <div>
-            <label class="block text-sm font-medium text-dark-300 mb-2">Primary Role</label>
-            <select name="role" class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 focus:outline-none focus:border-tree-500 focus:ring-1 focus:ring-tree-500 transition-colors">
-              <option value="other">Select a role...</option>
-              <option value="engineering">🔧 Engineering</option>
-              <option value="coding">💻 Coding</option>
-              <option value="arts">🎨 Arts</option>
-              <option value="literature">📚 Literature</option>
-            </select>
-          </div>
-
-          <!-- Location -->
-          <div>
-            <label class="block text-sm font-medium text-dark-300 mb-2">Location</label>
-            <input type="text" name="location" maxlength="100"
-                   placeholder="City, Country"
-                   class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 placeholder-dark-500 focus:outline-none focus:border-tree-500 focus:ring-1 focus:ring-tree-500 transition-colors">
-          </div>
-
-          <!-- Website -->
-          <div>
-            <label class="block text-sm font-medium text-dark-300 mb-2">Website</label>
-            <input type="url" name="website"
-                   placeholder="https://yoursite.com"
-                   class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 placeholder-dark-500 focus:outline-none focus:border-tree-500 focus:ring-1 focus:ring-tree-500 transition-colors">
-          </div>
-
-          <!-- Timezone -->
-          <div>
-            <label class="block text-sm font-medium text-dark-300 mb-2">Timezone</label>
-            <select name="timezone" class="w-full px-4 py-3 bg-dark-900/80 border border-dark-700 rounded-xl text-dark-100 focus:outline-none focus:border-tree-500 focus:ring-1 focus:ring-tree-500 transition-colors">
-              <option value="UTC">UTC</option>
-              <option value="America/New_York">Eastern Time (US)</option>
-              <option value="America/Chicago">Central Time (US)</option>
-              <option value="America/Denver">Mountain Time (US)</option>
-              <option value="America/Los_Angeles">Pacific Time (US)</option>
-              <option value="Europe/London">London</option>
-              <option value="Europe/Paris">Paris / Berlin</option>
-              <option value="Asia/Kolkata">India (IST)</option>
-              <option value="Asia/Tokyo">Tokyo</option>
-              <option value="Asia/Shanghai">China (CST)</option>
-              <option value="Australia/Sydney">Sydney</option>
-            </select>
-          </div>
+        <div class="auth-head">
+          <p class="eyebrow">New member</p>
+          <h2>Complete your profile</h2>
+          <p>
+            Welcome, <strong style="color:var(--ink);font-weight:500;"><%= user.discordGlobalName || user.discordUsername %></strong>.
+            Choose the handle and details that will appear on your public record.
+          </p>
         </div>
 
-        <button type="submit" 
-                class="mt-8 w-full py-4 bg-gradient-to-r from-tree-500 to-tree-600 hover:from-tree-600 hover:to-tree-700 text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-tree-500/25">
-          Create My Tree Identity
-        </button>
-      </form>
+        <%- include('partials/flash') %>
 
-      <p class="text-center text-dark-500 text-sm mt-6">
-        Connected as <span class="text-dark-300"><%= user.discordUsername %></span> via Discord
-        · <a href="/auth/logout" class="text-tree-500 hover:text-tree-400 transition-colors">Use different account</a>
-      </p>
-    </div>
+        <form class="sheet" action="/auth/complete-profile" method="POST">
+          <div class="sheet-head">
+            <h2>The record</h2>
+            <span class="label">Optional fields marked</span>
+          </div>
+
+          <div class="sheet-body">
+            <div class="form-grid">
+
+              <fieldset class="fieldset">
+                <legend class="fieldset-title"><span>01</span> Identity</legend>
+                <div class="form-rows">
+                  <div class="field">
+                    <label for="username">Handle</label>
+                    <input type="text" id="username" name="username" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_\-]+" placeholder="your_handle" autocomplete="username">
+                    <p class="help">Letters, numbers, underscores, hyphens.</p>
+                  </div>
+                  <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required value="<%= user.discordEmail || '' %>" autocomplete="email">
+                    <p class="help">Private. Never shown on your record.</p>
+                  </div>
+                  <div class="field field-full">
+                    <label for="fullName">Name on record</label>
+                    <input type="text" id="fullName" name="fullName" required maxlength="100" placeholder="The name you go by" autocomplete="name">
+                  </div>
+                  <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password">
+                    <p class="help">Confirms profile edits. Not your Discord password.</p>
+                  </div>
+                  <div class="field">
+                    <label for="confirmPassword">Confirm password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required minlength="8" autocomplete="new-password">
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="fieldset">
+                <legend class="fieldset-title"><span>02</span> Presentation</legend>
+                <div class="form-rows">
+                  <div class="field">
+                    <label for="role">Discipline</label>
+                    <select id="role" name="role">
+                      <option value="other">Unclassified</option>
+                      <option value="engineering">Engineering</option>
+                      <option value="coding">Coding</option>
+                      <option value="arts">Arts</option>
+                      <option value="literature">Literature</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="timezone">Timezone</label>
+                    <select id="timezone" name="timezone">
+                      <option value="UTC">UTC</option>
+                      <option value="Asia/Kolkata" selected>Asia/Kolkata</option>
+                      <option value="Asia/Tokyo">Asia/Tokyo</option>
+                      <option value="Asia/Shanghai">Asia/Shanghai</option>
+                      <option value="Europe/London">Europe/London</option>
+                      <option value="Europe/Paris">Europe/Paris</option>
+                      <option value="America/New_York">America/New_York</option>
+                      <option value="America/Chicago">America/Chicago</option>
+                      <option value="America/Denver">America/Denver</option>
+                      <option value="America/Los_Angeles">America/Los_Angeles</option>
+                      <option value="Australia/Sydney">Australia/Sydney</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="location">Location <span class="opt">optional</span></label>
+                    <input type="text" id="location" name="location" maxlength="100" placeholder="City, country">
+                  </div>
+                  <div class="field">
+                    <label for="website">Website <span class="opt">optional</span></label>
+                    <input type="url" id="website" name="website" placeholder="https://">
+                  </div>
+                  <div class="field field-full">
+                    <label for="bio">Statement <span class="opt">up to 500 characters</span></label>
+                    <textarea id="bio" name="bio" rows="3" maxlength="500" placeholder="What you make, or what you are working on."></textarea>
+                  </div>
+                </div>
+              </fieldset>
+
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <p class="note">Everything except email can be changed later.</p>
+            <div class="buttons">
+              <button class="btn btn-ink" type="submit">Create record <%- include('partials/arrow') %></button>
+            </div>
+          </div>
+        </form>
+
+        <p class="auth-footer-note">
+          <span>Connected via Discord as @<%= user.discordUsername %></span>
+          <a href="/auth/logout">Use a different account</a>
+        </p>
+
+      </div>
+    </main>
   </div>
 </body>
 </html>

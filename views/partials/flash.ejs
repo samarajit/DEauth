@@ -1,0 +1,22 @@
+<% if ((typeof success !== 'undefined' && success && success.length) || (typeof error !== 'undefined' && error && error.length) || (typeof info !== 'undefined' && info && info.length)) { %>
+  <div class="flashes" role="status" aria-live="polite">
+    <% (typeof success !== 'undefined' && success ? success : []).forEach(function (message) { %>
+      <div class="flash flash-success">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8.5 6 12l7.5-8"/></svg>
+        <span><%= message %></span>
+      </div>
+    <% }); %>
+    <% (typeof error !== 'undefined' && error ? error : []).forEach(function (message) { %>
+      <div class="flash flash-error">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 4.5v4.2M8 11.2v.3"/><circle cx="8" cy="8" r="6.2"/></svg>
+        <span><%= message %></span>
+      </div>
+    <% }); %>
+    <% (typeof info !== 'undefined' && info ? info : []).forEach(function (message) { %>
+      <div class="flash flash-info">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.4v4M8 4.9v.3"/></svg>
+        <span><%= message %></span>
+      </div>
+    <% }); %>
+  </div>
+<% } %>

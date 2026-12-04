@@ -9,6 +9,7 @@ router.get('/', isAdmin, async (req, res) => {
       totalUsers,
       activeUsers,
       bannedUsers,
+      suspendedUsers,
       verifiedUsers,
       blacklistedUsers,
       whitelistedUsers,
@@ -18,6 +19,7 @@ router.get('/', isAdmin, async (req, res) => {
       User.countDocuments(),
       User.countDocuments({ status: 'active' }),
       User.countDocuments({ status: 'banned' }),
+      User.countDocuments({ status: 'suspended' }),
       User.countDocuments({ tags: 'verified' }),
       User.countDocuments({ tags: 'blacklisted' }),
       User.countDocuments({ tags: 'whitelisted' }),
@@ -36,6 +38,7 @@ router.get('/', isAdmin, async (req, res) => {
         totalUsers,
         activeUsers,
         bannedUsers,
+        suspendedUsers,
         verifiedUsers,
         blacklistedUsers,
         whitelistedUsers,
@@ -132,7 +135,7 @@ router.post('/users/:id/toggle-ban', isAdmin, async (req, res) => {
     }
 
     if (user.isAdmin) {
-      req.flash('error', 'Cannot ban an admin.');
+      req.flash('error', 'Administrators cannot be closed.');
       return res.redirect(`/admin/users/${user._id}`);
     }
 
@@ -141,13 +144,13 @@ router.post('/users/:id/toggle-ban', isAdmin, async (req, res) => {
       user.banReason = null;
       user.bannedAt = null;
       user.bannedBy = null;
-      req.flash('success', `${user.username} has been unbanned.`);
+      req.flash('success', `${user.username} has been reinstated.`);
     } else {
       user.status = 'banned';
       user.banReason = req.body.banReason || 'No reason provided';
       user.bannedAt = Date.now();
       user.bannedBy = req.user._id;
-      req.flash('success', `${user.username} has been banned.`);
+      req.flash('success', `${user.username}'s record has been closed.`);
     }
 
     await user.save();
